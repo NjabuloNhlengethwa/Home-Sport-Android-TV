@@ -1,12 +1,9 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f0b14">
-<title>Home Sport</title>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#070914"><title>Home Sport</title>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css"></head><body>
-<main id="home">
-<header><h1>Home Sport</h1><nav id="filters"></nav><input id="search" type="search" placeholder="Search team or league"><button id="theme"></button></header>
-<div id="hero"></div><p id="msg">Loading matches…</p><div id="rows"></div>
-</main>
-<section id="player" hidden><div id="screen"></div><div id="bar"></div></section>
+<nav id="rail"></nav>
+<main id="home"><section id="hero"></section><div id="rows"></div></main>
+<section id="player" hidden><div id="screen"></div><div id="dock"><button id="peek" class="f" aria-label="Show controls"></button><div id="title"></div><div id="controls" data-row></div><div id="quick" data-row></div></div></section>
 <script src="app.js"></script></body></html>
