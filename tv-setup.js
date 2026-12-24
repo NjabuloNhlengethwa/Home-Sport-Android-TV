@@ -13,7 +13,7 @@ if (!x.includes('LEANBACK_LAUNCHER')) {
 fs.mkdirSync('android/app/src/main/res/drawable', { recursive: true });
 fs.writeFileSync('android/app/src/main/res/drawable/banner.xml',
 `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
-  <path android:fillColor="#0D2B22" android:pathData="M0,0h320v180h-320z"/>
-  <path android:strokeColor="#FFD23F" android:strokeWidth="8" android:pathData="M160,0v180M115,90a45,45 0,1 0,90 0a45,45 0,1 0,-90 0"/>
+  <path android:fillColor="#0F0B14" android:pathData="M0,0h320v180h-320z"/>
+  <path android:strokeColor="#FF6090" android:strokeWidth="8" android:pathData="M160,0v180M115,90a45,45 0,1 0,90 0a45,45 0,1 0,-90 0"/>
 </vector>`);
 console.log('TV settings added');
