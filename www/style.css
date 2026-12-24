@@ -10,6 +10,12 @@ nav,#bar{display:flex;gap:8px;flex-wrap:wrap}
 button,input{font:inherit;color:inherit;background:var(--card);border:3px solid transparent;border-radius:999px;padding:8px 18px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus,input:focus{outline:0;border-color:var(--pink);box-shadow:0 0 24px #ff609066}
 button.on{background:var(--pink);color:#240812;font-weight:600}
+/* Lightweight crisp pink focus style on TV (avoids costly blurred shadow repaints) */
+:root[data-tv="1"] button:focus,:root[data-tv="1"] input:focus{box-shadow:none;border-color:var(--pink);outline:2px solid #ff6090aa;outline-offset:1px}
+:root[data-tv="1"] .card{transition:transform .1s ease-out;contain:layout style}
+:root[data-tv="1"] #hero button{transition:transform .1s ease-out;contain:layout style}
+:root[data-tv="1"] #rows section{contain:layout style}
+:root[data-tv="1"] .card:focus{transform:scale(1.05);will-change:transform}
 input{margin-left:auto;width:220px}
 #hero button,.card{position:relative;overflow:hidden;padding:0;text-align:left;color:#fff;background:linear-gradient(135deg,#4a2142,#17111f);transition:transform .2s,filter .15s}
 .art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -22,7 +28,7 @@ input{margin-left:auto;width:220px}
 #hero button{display:block;width:100%;height:270px;border-radius:28px}
 #hero strong{font-size:40px;font-weight:800}#hero .logos img{width:56px;height:56px}
 h2{margin:24px 0 4px;font-size:21px;text-transform:capitalize}
-.row{display:flex;gap:16px;overflow-x:auto;padding:12px 6px;scrollbar-width:none}
+.row{position:relative;display:flex;gap:16px;overflow-x:auto;padding:12px 6px;scrollbar-width:none}
 .row::-webkit-scrollbar,#bar::-webkit-scrollbar{display:none}
 .card{flex:0 0 260px;height:165px;border-radius:20px}
 .card:focus{transform:scale(1.06)}
@@ -32,7 +38,7 @@ nav button{text-transform:capitalize}
 #player[hidden],#hero:empty{display:none}
 #screen{flex:1;min-height:0;min-width:0;display:grid;place-items:center}
 iframe{width:100%;height:100%;border:0}
-#bar{flex:0 0 auto;padding:8px max(24px,env(safe-area-inset-right)) 8px max(24px,env(safe-area-inset-left))}
+#bar{position:relative;flex:0 0 auto;padding:8px max(24px,env(safe-area-inset-right)) 8px max(24px,env(safe-area-inset-left))}
 
 /* Touch targets, pressed states, swipeable rows, and scrollable source bar
    for phones, tablets, and wide phones in landscape (keeps TV >=960x540 untouched) */
