@@ -115,6 +115,7 @@ function render() {
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0f0b14' : '#f6f2f8');
   store.set('theme', t);
 }
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
@@ -141,8 +142,18 @@ function play(url) {
 function open(m) {
   current = m; store.set('last', m.slug);
   $('home').hidden = true; $('player').hidden = false;
-  $('bar').replaceChildren(button('Back', close),
-    ...(m.sources || []).map(s => button(s.name, () => play(s.embed_url))));
+  const sourceButtons = [];
+  const selectSource = (btn, url) => {
+    for (const b of sourceButtons) b.classList.toggle('on', b === btn);
+    play(url);
+  };
+  for (const s of (m.sources || [])) {
+    const b = button(s.name, () => selectSource(b, s.embed_url));
+    sourceButtons.push(b);
+  }
+  $('bar').replaceChildren(button('Back', close), ...sourceButtons);
+  const initial = sourceButtons.find((_, i) => m.sources[i].embed_url === m.embed_url) || sourceButtons[0];
+  initial?.classList.add('on');
   $('bar').firstChild.focus();
   play(m.embed_url);
 }
