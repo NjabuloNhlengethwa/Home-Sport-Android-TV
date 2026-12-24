@@ -112,11 +112,26 @@ function render() {
       || document.querySelector('#hero button, #filters button'))?.focus();
 }
 
+const nativeUI = window.Capacitor?.Plugins?.HomeSportUI;
+let isTv = !window.matchMedia?.('(pointer: coarse)').matches;
+document.documentElement.dataset.tv = isTv ? '1' : '0';
+nativeUI?.isTv?.().then(res => {
+  if (typeof res?.isTv === 'boolean') {
+    isTv = res.isTv;
+    document.documentElement.dataset.tv = isTv ? '1' : '0';
+  }
+}).catch(() => {});
+
+function syncSystemBars(mode) {
+  nativeUI?.setTheme?.({ mode }).catch?.(() => {});
+}
+
 function setTheme(t) {
   document.documentElement.dataset.theme = t;
   $('theme').textContent = t === 'dark' ? 'Light mode' : 'Dark mode';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0f0b14' : '#f6f2f8');
   store.set('theme', t);
+  if (!current) syncSystemBars(t);
 }
 $('theme').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
 setTheme(store.get('theme') || 'dark');
@@ -139,9 +154,25 @@ function play(url) {
   f.focus();
 }
 
+function updateFullscreenButton() {
+  const btn = $('fs-btn');
+  if (btn) btn.textContent = document.fullscreenElement ? 'Exit full' : 'Fullscreen';
+}
+document.addEventListener('fullscreenchange', updateFullscreenButton);
+
+function toggleFullscreen() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen?.().catch?.(() => {});
+    return;
+  }
+  const target = $('screen').querySelector('iframe') || $('screen');
+  target.requestFullscreen?.().catch?.(() => {});
+}
+
 function open(m) {
   current = m; store.set('last', m.slug);
   $('home').hidden = true; $('player').hidden = false;
+  syncSystemBars('player');
   const sourceButtons = [];
   const selectSource = (btn, url) => {
     for (const b of sourceButtons) b.classList.toggle('on', b === btn);
@@ -151,7 +182,13 @@ function open(m) {
     const b = button(s.name, () => selectSource(b, s.embed_url));
     sourceButtons.push(b);
   }
-  $('bar').replaceChildren(button('Back', close), ...sourceButtons);
+  const barItems = [button('Back', close), ...sourceButtons];
+  if (!isTv && document.fullscreenEnabled) {
+    const fsBtn = button('Fullscreen', toggleFullscreen);
+    fsBtn.id = 'fs-btn';
+    barItems.push(fsBtn);
+  }
+  $('bar').replaceChildren(...barItems);
   const initial = sourceButtons.find((_, i) => m.sources[i].embed_url === m.embed_url) || sourceButtons[0];
   initial?.classList.add('on');
   $('bar').firstChild.focus();
@@ -159,8 +196,12 @@ function open(m) {
 }
 
 function close() {
+  if (document.fullscreenElement) {
+    document.exitFullscreen?.().catch?.(() => {});
+  }
   current = null; $('screen').replaceChildren();
   $('player').hidden = true; $('home').hidden = false;
+  syncSystemBars(document.documentElement.dataset.theme || 'dark');
   render(); load();
 }
 
@@ -168,13 +209,20 @@ function close() {
 addEventListener('keydown', e => {
   const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
   if (!dir) return;
-  if (document.activeElement.id === 'search' && dir[0]) return;
+  const active = document.activeElement;
+  if (!active || active === document.body) {
+    e.preventDefault();
+    document.querySelector(current ? '#bar button' : '#hero button, #filters button')?.focus();
+    return;
+  }
+  if (active.id === 'search' && dir[0]) return;
   e.preventDefault();
   const centre = el => { const r = el.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; };
-  const [x, y] = centre(document.activeElement);
+  const [x, y] = centre(active);
   let best, score = Infinity;
-  for (const b of document.querySelectorAll('button, input')) {
-    if (b === document.activeElement || !b.offsetParent) continue;
+  const targets = current ? 'button, input, #screen iframe' : 'button, input';
+  for (const b of document.querySelectorAll(targets)) {
+    if (b === active || !b.offsetParent) continue;
     const [bx, by] = centre(b);
     const ahead = (bx - x) * dir[0] + (by - y) * dir[1];
     const side = Math.abs((bx - x) * dir[1]) + Math.abs((by - y) * dir[0]);
@@ -183,10 +231,10 @@ addEventListener('keydown', e => {
   best?.focus();
 });
 
-window.Capacitor?.Plugins?.App?.addListener('backButton', () =>
-  {
-  if (!current) window.Capacitor.Plugins.App.exitApp();
-  else if (document.activeElement.tagName === 'IFRAME') $('bar').firstChild.focus();
+window.Capacitor?.Plugins?.App?.addListener('backButton', () => {
+  if (document.fullscreenElement) document.exitFullscreen?.().catch?.(() => {});
+  else if (!current) window.Capacitor.Plugins.App.exitApp();
+  else if (isTv && document.activeElement?.tagName === 'IFRAME') $('bar').firstChild.focus();
   else close();
 });
 
